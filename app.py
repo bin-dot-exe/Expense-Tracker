@@ -10,14 +10,18 @@ def get_db():
     return conn
 
 def init_db():
-    with get_db() as conn:
-        conn.execute("""
-            CREATE TABLE IF NOT EXISTS expenses (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                description TEXT NOT NULL,
-                amount REAL NOT NULL
+    conn = get_db()
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS expenses (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            description TEXT NOT NULL,
+            amount REAL NOT NULL,
+            category TEXT NOT NULL DEFAULT 'Other'     
             )
-        """)
+     """)
+    conn.commit()
+    conn.close()
+        
 
 @app.route("/")
 def home():
@@ -32,10 +36,12 @@ def home():
 @app.route("/add", methods=["POST"])
 def add():
     description = request.form.get("description","").strip()
+    category =request.form.get("category","").strip() or "Other"
     try: 
         amount = float(request.form.get("amount",""))
     except ValueError:
         return redirect(url_for("home", error="Enter a valid amount."))
+
 
     if not description:
         return redirect(url_for("home", error="Description cannot be empty."))
@@ -44,7 +50,7 @@ def add():
 
     conn = get_db()
     conn.execute(
-        "INSERT INTO expenses (description,amount) VALUES (?,?)",(description,amount),)
+        "INSERT INTO expenses (description,amount,category) VALUES (?,?,?)",(description,amount,category),)
 
     conn.commit()
     conn.close()

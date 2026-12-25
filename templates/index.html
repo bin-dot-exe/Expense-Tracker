@@ -17,12 +17,14 @@
             form.add input { padding: 0.5rem; border: 1px solid #ccc; border-radius: 6px; }
             form.add input[name="description"] { flex: 1; }
             form.add input[name="amount"] { width: 6rem; }
+            form.add select { padding: 0.5rem; border: 1px solid #ccc; border-radius: 6px; }
             button { padding: 0.5rem 0.9rem; border: 0; border-radius: 6px; background: #2563eb; color: #fff; cursor: pointer; }
             button.delete { background: #dc2626; padding: 0.3rem 0.6rem; }
             ul { list-style: none; padding: 0; }
             li { display: flex; justify-content: space-between; align-items: center; padding: 0.6rem 0; border-bottom: 1px solid #eee; }
             .error { background: #fee2e2; color: #991b1b; padding: 0.6rem; border-radius: 6px; margin-bottom: 1rem; }
             .empty { color: #777; }
+
         </style>
 
     </head>
@@ -42,6 +44,12 @@
         <form class="add" action="{{url_for('add')}}" method="POST" >
 
             <input name="description" placeholder="What did you spend on?">
+            <select name="category">
+                <option>Food</option>
+                <option>Transport</option>
+                <option>Bills</option>
+                <option>Other</option>
+            </select>
             <input name="amount" placeholder="How much was it?" type="number" step="0.01" min="0.01">
             <button type="submit">Add expense</button> 
 
@@ -51,7 +59,7 @@
             {%for e in expenses %}
 
             <li>
-                <span>{{e["description"]}}: R{{"%.2f"|format(e["amount"])}}</span>
+                <span>{{e["description"]}}({{e["category"]}}): R{{"%.2f"|format(e["amount"])}}</span>
                 <form action="{{url_for('delete', expense_id=e['id']) }}" method="post">
                     <button class="delete" type="submit">Delete</button>
             </li>
