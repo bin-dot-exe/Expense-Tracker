@@ -1,5 +1,5 @@
 import sqlite3
-from flask import Flask, render_template
+from flask import Flask, render_template, request, redirect,url_for
 
 app = Flask(__name__)
 DB = "expenses.db"
@@ -25,7 +25,42 @@ def home():
     expenses = conn.execute("SELECT * FROM expenses ORDER BY id DESC").fetchall()
     total = conn.execute("SELECT COALESCE(SUM(amount), 0) FROM expenses").fetchone()[0]
     conn.close()
-    return render_template("index.html", expenses=expenses, total=total)
+    error = request.args.get("error")
+    return render_template("index.html", expenses=expenses, total=total, error=error)
+
+#route whenever we post data using the add url
+@app.route("/add", methods=["POST"])
+def add():
+    description = request.form.get("description","").strip()
+    try: 
+        amount = float(request.form.get("amount",""))
+    except ValueError:
+        return redirect(url_for("home", error="Enter a valid amount."))
+
+    if not description:
+        return redirect(url_for("home", error="Description cannot be empty."))
+    if amount <=0:
+        return redirect(url_for("home", error="Amount has to be a postive number"))
+
+    conn = get_db()
+    conn.execute(
+        "INSERT INTO expenses (description,amount) VALUES (?,?)",(description,amount),)
+
+    conn.commit()
+    conn.close()
+
+    return redirect(url_for("home"))
+
+#route for deletion
+@app.route("/delete/<int:expense_id>", methods=["POST"])
+def delete(expense_id):
+    conn = get_db()
+    conn.execute("DELETE FROM expenses WHERE id = ?", (expense_id))
+    conn.commit()
+    conn.close()
+    return redirect(url_for("home"))
+
+
 
 if __name__ == "__main__":
     init_db()
