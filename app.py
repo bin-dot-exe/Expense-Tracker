@@ -55,7 +55,7 @@ def add():
 @app.route("/delete/<int:expense_id>", methods=["POST"])
 def delete(expense_id):
     conn = get_db()
-    conn.execute("DELETE FROM expenses WHERE id = ?", (expense_id))
+    conn.execute("DELETE FROM expenses WHERE id = ?", (expense_id,))
     conn.commit()
     conn.close()
     return redirect(url_for("home"))
