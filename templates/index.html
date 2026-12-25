@@ -1,0 +1,20 @@
+<!doctype html>
+<html>
+    <head>
+        <title>
+            Expense Tracker
+        </title>
+    </head>
+    <body>
+        <h1> Expense Tracker</h1>
+        <h2>Total: R{{"%.2f"|format(total)}}</h2>
+        
+        <ul>
+            {%for e in expenses %}
+            <li>{{e["description"]}}: R{{"%.2f"|format(e["amount"])}}</li>
+            {% else %}
+            <li>No expenses yet.</li>
+            {% endfor %}
+        </ul>
+    </body>
+</html>
